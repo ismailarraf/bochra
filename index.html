@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>بشرى — حكاية اختارها قلبي</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:wght@600&display=swap');
+*{box-sizing:border-box}
+:root{--bg:#07030a;--pink:#ff5c9a;--rose:#c52d62;--text:#fff7fb;--muted:#d8aabd}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Cairo,system-ui,sans-serif}
+body{display:flex;align-items:center;justify-content:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at 50% 45%,transparent 15%,rgba(0,0,0,.2) 55%,rgba(0,0,0,.78) 100%)}
+.screen{position:relative;z-index:2;width:min(760px,92vw);height:min(720px,92vh);display:flex;align-items:center;justify-content:center;text-align:center}
+.panel{width:100%;padding:38px 28px;border:1px solid rgba(255,255,255,.12);border-radius:34px;background:rgba(20,7,17,.48);backdrop-filter:blur(16px);box-shadow:0 25px 90px rgba(0,0,0,.55),0 0 60px rgba(255,60,130,.08)}
+.hidden{display:none!important}
+.kicker{color:#ff8eb8;letter-spacing:3px;font-size:12px;font-weight:700;margin-bottom:14px}
+h1{font-family:"Playfair Display",serif;font-size:clamp(48px,11vw,92px);margin:0 0 8px;line-height:1}
+h2{font-size:clamp(26px,6vw,42px);margin:0 0 18px}
+p{font-size:clamp(15px,3.5vw,19px);line-height:2;color:#f3dce7;margin:12px auto;max-width:620px}
+.quote{font-size:clamp(20px,5vw,31px);line-height:1.9;margin:25px 0}
+button{font-family:inherit;border:0;cursor:pointer;color:white;font-weight:700;font-size:16px;padding:14px 25px;border-radius:999px;background:linear-gradient(135deg,#ff6ca6,#a81752);box-shadow:0 10px 35px rgba(255,55,130,.25);transition:.25s}
+button:hover{transform:translateY(-3px) scale(1.02)}
+button.secondary{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);box-shadow:none}
+.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.progress{position:fixed;z-index:4;top:18px;left:50%;transform:translateX(-50%);width:min(420px,70vw);height:4px;background:rgba(255,255,255,.1);border-radius:10px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff6ca6,#ffd0e1);border-radius:10px;transition:.6s}
+.name{font-size:13px;color:#dca5bc;margin-top:25px}
+.heart-area{height:290px;position:relative;overflow:hidden;border-radius:25px;margin:20px 0;background:rgba(0,0,0,.15);border:1px solid rgba(255,255,255,.06)}
+.heart{position:absolute;width:58px;height:58px;transform:rotate(-45deg);cursor:pointer;filter:drop-shadow(0 0 15px rgba(255,72,139,.45));animation:float 2.5s ease-in-out infinite}
+.heart:before,.heart:after{content:"";position:absolute;width:58px;height:58px;border-radius:50%;background:#ff4f91}
+.heart:before{top:-29px;left:0}.heart:after{left:29px;top:0}
+.heart span{position:absolute;z-index:2;transform:rotate(45deg);font-size:12px;white-space:nowrap;top:19px;left:5px;color:white;font-weight:800}
+@keyframes float{50%{margin-top:-10px}}
+.choice{min-width:180px}
+.big-heart{font-size:85px;animation:pulse 1.5s infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.footer{font-size:12px;color:#9f7184;margin-top:24px}
+.flash{position:fixed;inset:0;background:#fff;opacity:0;z-index:10;pointer-events:none}
+.flash.on{animation:flash .55s}
+@keyframes flash{0%{opacity:.65}100%{opacity:0}}
+.toast{position:fixed;z-index:20;bottom:25px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;background:rgba(20,8,15,.9);border:1px solid rgba(255,255,255,.12);padding:11px 18px;border-radius:999px;color:#ffe8f1;transition:.3s;white-space:nowrap;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas><div class="vignette"></div>
+<div class="progress"><i id="bar"></i></div>
+<div class="screen">
+
+<section class="panel" id="s0">
+<div class="kicker">إهداء من إسماعيل إلى بشرى</div>
+<div class="big-heart">♥</div>
+<h1>بشرى</h1>
+<p class="quote">«من بين كل الطرق التي كان يمكن لقلبي أن يسلكها… اختار طريقكِ.»</p>
+<div class="actions"><button onclick="go(1)">ابدئي الحكاية ✨</button></div>
+<div class="name">حكاية صغيرة… لشخص كبير في قلبي</div>
+</section>
+
+<section class="panel hidden" id="s1">
+<div class="kicker">الفصل الأول</div>
+<h2>هناك سؤال واحد…</h2>
+<p class="quote">لو كان بإمكانكِ العودة إلى اللحظة التي بدأت فيها حكايتنا، ماذا كنتِ ستفعلين؟</p>
+<div class="actions">
+<button class="choice" onclick="answer('أختارها من جديد ❤️')">أختارها من جديد ❤️</button>
+<button class="choice secondary" onclick="answer('أتركها للقدر 🌙')">أتركها للقدر 🌙</button>
+</div>
+<p id="answerText" class="name"></p>
+</section>
+
+<section class="panel hidden" id="s2">
+<div class="kicker">الفصل الثاني</div>
+<h2>اجمعي قلبي ❤️</h2>
+<p>في هذا المكان أخفيتُ سبعة أشياء أحبها فيكِ. اضغطي على القلوب قبل أن تختفي.</p>
+<div class="heart-area" id="hearts"></div>
+<p id="count" class="name">0 / 7</p>
+</section>
+
+<section class="panel hidden" id="s3">
+<div class="kicker">الفصل الثالث</div>
+<h2>لو عاد الزمن…</h2>
+<p class="quote">«هل ستختارين إسماعيل مرة أخرى؟»</p>
+<div class="actions">
+<button onclick="finalChoice(true)">نعم، مرة أخرى ❤️</button>
+<button class="secondary" onclick="finalChoice(false)">لا أدري… 🌙</button>
+</div>
+<p id="choiceText" class="name"></p>
+</section>
+
+<section class="panel hidden" id="s4">
+<div class="kicker">الفصل الأخير</div>
+<h2>آخر سؤال يا بشرى…</h2>
+<p>لو كان بإمكانكِ الاحتفاظ بشيء واحد فقط من كل ما عشناه، ماذا تختارين؟</p>
+<div class="actions">
+<button class="choice" onclick="finish('ذكرى')">ذكرى 📷</button>
+<button class="choice" onclick="finish('لحظة')">لحظة 🌙</button>
+<button class="choice" onclick="finish('إسماعيل')">إسماعيل ✨</button>
+</div>
+</section>
+
+<section class="panel hidden" id="s5">
+<div class="kicker">من إسماعيل</div>
+<div class="big-heart">♥</div>
+<h2 id="endingTitle">بشرى…</h2>
+<p class="quote" id="endingText"></p>
+<p>«ربما لا أعرف ماذا يخبئ لنا الغد، لكنني أعرف شيئًا واحدًا… أن وجودكِ في قصتي كان من أجمل الأشياء التي حدثت لي.»</p>
+<div class="actions"><button onclick="restart()">أعيدي الحكاية ↺</button></div>
+<div class="footer">BUSHRA × ISMAIL — 2026</div>
+</section>
+
+</div>
+<div class="flash" id="flash"></div><div class="toast" id="toast"></div>
+
+<script>
+const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d');
+let W,H,stars=[];
+function resize(){W=canvas.width=innerWidth*devicePixelRatio;H=canvas.height=innerHeight*devicePixelRatio;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';stars=Array.from({length:Math.min(180,Math.floor(innerWidth/5))},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.2,a:Math.random(),s:Math.random()*.015+.003}))}
+addEventListener('resize',resize);resize();
+function sky(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#07030a';ctx.fillRect(0,0,W,H);for(const s of stars){s.a+=s.s;if(s.a>1||s.a<.1)s.s*=-1;ctx.globalAlpha=s.a*.8;ctx.fillStyle='#ffd9e8';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;requestAnimationFrame(sky)}sky();
+
+let current=0;
+function go(n){document.getElementById('s'+current).classList.add('hidden');document.getElementById('s'+n).classList.remove('hidden');current=n;document.getElementById('bar').style.width=(n/5*100)+'%';flash()}
+function flash(){const f=document.getElementById('flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
+function answer(t){document.getElementById('answerText').textContent=t+' — وكان هذا كافيًا لأبتسم.';setTimeout(()=>go(2),900)}
+const words=['ضحكتك','عيونك','صوتك','حنانك','وجودك','ذكرياتنا','أنتِ'];
+let got=0;
+function makeHearts(){const box=document.getElementById('hearts');box.innerHTML='';got=0;document.getElementById('count').textContent='0 / 7';words.forEach((w,i)=>{const h=document.createElement('div');h.className='heart';h.style.left=(7+Math.random()*78)+'%';h.style.top=(10+Math.random()*68)+'%';h.style.animationDelay=(Math.random()*1.5)+'s';h.innerHTML='<span>'+w+'</span>';h.onclick=()=>{h.remove();got++;document.getElementById('count').textContent=got+' / 7';toast(w+' ❤️');if(got===7)setTimeout(()=>go(3),700)};box.appendChild(h)})}
+function finalChoice(yes){const t=document.getElementById('choiceText');t.textContent=yes?'إذن… لنكتب فصلًا جديدًا، ونختار بعضنا مرة أخرى. ❤️':'حتى التردد له مكان في الحكايات الجميلة… المهم أنكِ هنا.';setTimeout(()=>go(4),1200)}
+function finish(x){document.getElementById('endingText').textContent=x==='إسماعيل'?'اختيار جميل… لكنني سأختاركِ أنتِ، اليوم وغدًا، كلما عاد السؤال. ❤️':'اختيار جميل… أما أنا فسأحتفظ بكل الذكريات، لأن أجمل ما فيها أنكِ كنتِ جزءًا منها. ❤️';go(5);for(let i=0;i<35;i++)setTimeout(()=>heartParticle(),i*55)}
+function heartParticle(){const e=document.createElement('div');e.textContent='♥';e.style.position='fixed';e.style.zIndex=9;e.style.left=(20+Math.random()*60)+'vw';e.style.bottom='10vh';e.style.color='#ff6ca6';e.style.fontSize=(12+Math.random()*22)+'px';e.style.pointerEvents='none';document.body.appendChild(e);const x=(Math.random()-.5)*180,y=-(180+Math.random()*350);e.animate([{transform:'translate(0,0) scale(.5)',opacity:1},{transform:`translate(${x}px,${y}px) scale(1.3)`,opacity:0}],{duration:1800,easing:'ease-out'}).onfinish=()=>e.remove()}
+function restart(){go(0)}
+document.querySelector('#s2').addEventListener('transitionend',()=>{});
+const observer=new MutationObserver(()=>{if(!document.getElementById('s2').classList.contains('hidden'))makeHearts()});
+observer.observe(document.getElementById('s2'),{attributes:true,attributeFilter:['class']});
+</script>
+</body>
+</html>
